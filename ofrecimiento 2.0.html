@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Generador de Speech</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#ff4b4b,#7c0c0c);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:15px;
+width:650px;
+box-shadow:0 10px 25px rgba(0,0,0,0.3);
+text-align:center;
+}
+
+h1{color:#c40000;}
+
+input{
+width:90%;
+padding:10px;
+border-radius:8px;
+border:2px solid #ccc;
+margin-bottom:10px;
+}
+
+textarea{
+width:100%;
+height:140px;
+border-radius:8px;
+border:2px solid #ccc;
+padding:10px;
+resize:none;
+}
+
+button{
+padding:10px 20px;
+border:none;
+border-radius:8px;
+margin:8px;
+cursor:pointer;
+font-size:15px;
+}
+
+.btn{
+background:#c40000;
+color:white;
+}
+
+.btn:hover{background:#ff0000;}
+
+.btn2{
+background:#2e9c4b;
+color:white;
+}
+
+.btn2:hover{background:#39c461;}
+
+.box{
+margin-top:15px;
+padding:15px;
+border-radius:10px;
+text-align:left;
+font-size:15px;
+}
+
+.rojo{
+background:#ffe5e5;
+border:2px solid #ff4b4b;
+}
+
+.verde{
+background:#e7ffe9;
+border:2px solid #3abf5c;
+}
+
+.amarillo{
+background:#fff8d9;
+border:2px solid #e3b800;
+}
+
+.hidden{display:none;}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="inicio">
+
+<h1>Generador de Speech</h1>
+
+<input id="nombre" placeholder="Nombre del cliente">
+
+<p>Tipo de cliente</p>
+
+<button class="btn" onclick="titular()">Titular</button>
+<button class="btn2" onclick="usuario()">Usuario</button>
+
+</div>
+
+<div id="titularPanel" class="hidden">
+
+<h1>Pegar ofrecimientos</h1>
+
+<textarea id="texto"></textarea>
+
+<br>
+
+<button class="btn" onclick="generarSpeech()">Generar Speech</button>
+
+<div id="recordatorio" class="box rojo hidden"></div>
+<div id="speechRojo" class="box rojo hidden"></div>
+<div id="speechVerde" class="box verde hidden"></div>
+<div id="speechAmarillo" class="box amarillo hidden"></div>
+
+<button class="btn" onclick="volverInicio()">Finalizar</button>
+
+</div>
+
+<div id="usuarioPanel" class="hidden">
+
+<h1>Speech Usuario</h1>
+
+<div id="speechUsuario" class="box amarillo"></div>
+
+<button class="btn" onclick="volverInicio()">Finalizar</button>
+
+</div>
+
+</div>
+
+<script>
+
+function titular(){
+document.getElementById("inicio").classList.add("hidden");
+document.getElementById("titularPanel").classList.remove("hidden");
+}
+
+function usuario(){
+
+let nombre=document.getElementById("nombre").value || "cliente";
+
+document.getElementById("inicio").classList.add("hidden");
+document.getElementById("usuarioPanel").classList.remove("hidden");
+
+let speech=`Sr "${nombre}", actualmente califica para portar o adquirir una línea móvil postpago y también puede adquirir un chip prepago por 1 sol. ¿Se encontraría interesado?`;
+
+document.getElementById("speechUsuario").innerText=speech;
+
+}
+
+function volverInicio(){
+
+document.getElementById("titularPanel").classList.add("hidden");
+document.getElementById("usuarioPanel").classList.add("hidden");
+document.getElementById("inicio").classList.remove("hidden");
+
+document.getElementById("texto").value="";
+
+document.getElementById("recordatorio").classList.add("hidden");
+document.getElementById("speechRojo").classList.add("hidden");
+document.getElementById("speechVerde").classList.add("hidden");
+document.getElementById("speechAmarillo").classList.add("hidden");
+
+}
+
+function generarSpeech(){
+
+let texto=document.getElementById("texto").value.toLowerCase();
+let nombre=document.getElementById("nombre").value || "cliente";
+
+let recordatorio="";
+let rojos=new Set();
+let verdes=new Set();
+
+if(texto.includes("probable solicitud de baja")){
+recordatorio="Recuerda ser más empático con tu cliente, escuchar su situación con atención y brindarle la mejor solución posible para mantener su servicio.";
+}
+
+if(texto.includes("fibra óptica")){
+rojos.add("convertirse a fibra óptica con nuevos equipos y una red más estable");
+}
+
+if(texto.includes("repetidor mesh")){
+rojos.add("adquirir un repetidor totalmente gratuito");
+}
+
+if(texto.includes("repetidores wifi")){
+verdes.add("adquirir un repetidor para su hogar");
+}
+
+if(texto.includes("upgrade de ugi")){
+verdes.add("adicionar el servicio de cable");
+}
+
+if(texto.includes("upgrade de velocidad fija")){
+verdes.add("aumentar su velocidad de internet contratada");
+}
+
+if(texto.includes("full claro")){
+verdes.add("tener una línea móvil postpago y ser full claro");
+}
+
+if(recordatorio!=""){
+let r=document.getElementById("recordatorio");
+r.innerText=recordatorio;
+r.classList.remove("hidden");
+}
+
+if(rojos.size>0){
+let speech=`Sr "${nombre}", actualmente podría ${Array.from(rojos).join(", ")}. ¿Se encontraría interesado?`;
+let r=document.getElementById("speechRojo");
+r.innerText=speech;
+r.classList.remove("hidden");
+}
+
+if(verdes.size>0){
+let speech=`Sr "${nombre}", también podría ${Array.from(verdes).join(", ")}. ¿Se encontraría interesado?`;
+let v=document.getElementById("speechVerde");
+v.innerText=speech;
+v.classList.remove("hidden");
+}
+
+let amarillo=`Sr "${nombre}", adicionalmente puede adquirir un chip prepago por solo 1 sol. ¿Se encontraría interesado?`;
+
+let a=document.getElementById("speechAmarillo");
+a.innerText=amarillo;
+a.classList.remove("hidden");
+
+}
+
+</script>
+
+</body>
+</html>
